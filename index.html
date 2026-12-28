@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f5ef">
+  <title>6×6×6 Rubik’s Cube · Cube Studio</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="cube.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Cube Studio</div>
+      <button class="guide-button" id="open-guide" type="button"><span class="question" aria-hidden="true">?</span> Quick guide</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>Rubik’s Cube<span class="title-period">.</span></h1>
+        <p>Six colors, 36 tiles per face, and a turn for every layer.</p>
+      </div>
+      <div class="dimensions" aria-label="6 by 6 by 6 cube"><span>6</span><b>×</b><span>6</span><b>×</b><span>6</span></div>
+    </div>
+
+    <div class="workspace">
+      <section class="viewer" id="viewer" aria-label="Interactive 3D cube">
+        <div class="scene" id="scene" tabindex="0" aria-label="Cube view. Use arrow keys to orbit and plus or minus to zoom." aria-describedby="view-hint">
+          <div class="scene-dots" aria-hidden="true"></div>
+          <div class="floor" aria-hidden="true"></div>
+          <div class="shadow" aria-hidden="true"></div>
+          <canvas id="cube" aria-hidden="true"></canvas>
+          <p class="graphics-error" id="graphics-error" hidden>This browser’s 3D renderer is unavailable. Open the puzzle in a browser with WebGL 2 enabled.</p>
+        </div>
+
+        <div class="viewer-top">
+          <div class="status" id="status" data-state="solved" role="status"><span aria-hidden="true"></span><b id="status-text">Solved</b></div>
+          <button type="button" class="view-button expand" id="expand" title="Enter full screen" aria-label="Enter full screen"><span aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+        </div>
+
+        <div class="viewer-bottom">
+          <div class="mode-area">
+            <div class="mode-switch" role="group" aria-label="Drag mode">
+              <button type="button" data-mode="orbit" aria-pressed="true">Orbit</button>
+              <button type="button" data-mode="turn" aria-pressed="false">Turn slice</button>
+            </div>
+            <span class="view-hint" id="view-hint">Drag to orbit · Scroll to zoom</span>
+          </div>
+          <div class="zoom" role="group" aria-label="Camera controls">
+            <button type="button" class="view-button" id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+            <button type="button" class="view-button" id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+            <button type="button" class="view-button recenter" id="recenter" title="Reset view" aria-label="Reset view"><span aria-hidden="true">↺</span></button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="controls" aria-label="Puzzle controls">
+        <section class="play-controls" aria-labelledby="play-heading">
+          <h2 id="play-heading">Puzzle controls</h2>
+          <div class="stats">
+            <div><span>Moves</span><strong id="move-count">0</strong></div>
+            <div><span>Time</span><strong id="timer">00:00</strong></div>
+          </div>
+          <button type="button" class="scramble" id="scramble"><span aria-hidden="true">⤨</span> Scramble cube</button>
+          <div class="actions">
+            <button type="button" id="undo" disabled><span aria-hidden="true">↶</span> Undo</button>
+            <button type="button" id="reset"><span aria-hidden="true">↺</span> Reset</button>
+          </div>
+        </section>
+
+        <section class="turn-controls" aria-labelledby="turn-heading">
+          <div class="turn-heading">
+            <h2 id="turn-heading">Choose a turn</h2>
+            <div class="directions" role="group" aria-label="Turn direction">
+              <button type="button" data-direction="cw" aria-pressed="true" title="Clockwise" aria-label="Clockwise">↻</button>
+              <button type="button" data-direction="ccw" aria-pressed="false" title="Counterclockwise" aria-label="Counterclockwise">↺</button>
+            </div>
+          </div>
+          <div class="layer-heading" id="layer-heading"><span>Layer depth</span><span>Near <b aria-hidden="true">→</b> Far</span></div>
+          <div class="layer-picker" role="group" aria-labelledby="layer-heading">
+            <button type="button" data-layer="1" aria-pressed="true">1</button>
+            <button type="button" data-layer="2" aria-pressed="false">2</button>
+            <button type="button" data-layer="3" aria-pressed="false">3</button>
+            <button type="button" data-layer="4" aria-pressed="false">4</button>
+            <button type="button" data-layer="5" aria-pressed="false">5</button>
+            <button type="button" data-layer="6" aria-pressed="false">6</button>
+          </div>
+          <div class="face-heading" id="face-heading">Face</div>
+          <div class="face-picker" role="group" aria-labelledby="face-heading">
+            <button type="button" data-face="F" title="Turn front (F)"><span class="swatch mint"></span>Front</button>
+            <button type="button" data-face="R" title="Turn right (R)"><span class="swatch orange"></span>Right</button>
+            <button type="button" data-face="U" title="Turn top (U)"><span class="swatch yellow"></span>Top</button>
+            <button type="button" data-face="B" title="Turn back (B)"><span class="swatch blue"></span>Back</button>
+            <button type="button" data-face="L" title="Turn left (L)"><span class="swatch red"></span>Left</button>
+            <button type="button" data-face="D" title="Turn bottom (D)"><span class="swatch white"></span>Bottom</button>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="guide-heading"><h2 id="guide-title">Quick guide</h2><form method="dialog"><button type="submit" aria-label="Close guide" title="Close guide">×</button></form></div>
+    <dl>
+      <div><dt>Look around</dt><dd>Drag in Orbit mode. Scroll or use the zoom buttons to move closer. The arrow keys orbit while the cube view has focus.</dd></div>
+      <div><dt>Turn a slice</dt><dd>In Turn slice mode, drag across a tile to choose a slice and turn it. You can also choose a direction, layer depth, and face in the controls. Layer 1 is closest to that face.</dd></div>
+      <div><dt>Use the keyboard</dt><dd><kbd>F</kbd> <kbd>R</kbd> <kbd>U</kbd> <kbd>B</kbd> <kbd>L</kbd> <kbd>D</kbd> turn the front, right, top, back, left, and bottom. Hold <kbd>Shift</kbd> to turn counterclockwise.</dd></div>
+      <div><dt>Try a solve</dt><dd>Scramble the cube and bring every face back to one solid color. Undo reverses your most recent turn. Reset restores the solved cube.</dd></div>
+    </dl>
+  </dialog>
+</body>
+</html>
